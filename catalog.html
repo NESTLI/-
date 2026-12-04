@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Выбор персонажа для Арены</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #18181f;
+    color: #f4f4f8;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .header {
+    text-align: center;
+    background: #22222d;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #353546;
+  }
+  .header h1 {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    color: #F9C000;
+  }
+  .header p {
+    margin: 0;
+    font-size: 15px;
+    color: #ccc;
+  }
+  .header code {
+    background: #121217;
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: #2ecc71;
+    font-weight: bold;
+  }
+
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .search-bar input {
+    flex: 1;
+    min-width: 240px;
+    padding: 12px 16px;
+    background: #252532;
+    border: 2px solid #44445a;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 16px;
+    outline: none;
+  }
+  .search-bar input:focus {
+    border-color: #F9C000;
+  }
+  .counter {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    background: #22222d;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #aaa;
+  }
+
+  .skin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 12px;
+    background: #121217;
+    padding: 16px;
+    border: 2px solid #2e2e3d;
+    border-radius: 12px;
+  }
+  .skin-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #22222d;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 10px 6px;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+  .skin-item:hover {
+    background: #2f2f3f;
+    border-color: #7c5dfa;
+    transform: translateY(-2px);
+  }
+  .skin-item.copied {
+    border-color: #2ecc71;
+    background: #1e3528;
+  }
+  .skin-preview {
+    width: 64px;
+    height: 64px;
+    background-repeat: no-repeat;
+    background-position: center;
+    image-rendering: pixelated;
+  }
+  .skin-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e2ec;
+    margin-top: 8px;
+    max-width: 95px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  /* Всплывающее уведомление о копировании */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #2ecc71;
+    color: #111;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 12px 24px;
+    border-radius: 30px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: all 0.25s ease;
+    z-index: 1000;
+    pointer-events: none;
+    text-align: center;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🎭 Персонажи Арены</h1>
+    <p>Нажмите на любого персонажа, чтобы скопировать команду, и вставьте её в чат (<code>!скин</code> или <code>!skin</code>)</p>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="🔍 Поиск персонажа по имени..." oninput="filterSkins()">
+    <div class="counter" id="counter">Всего: 0</div>
+  </div>
+
+  <div class="skin-grid" id="skinGrid"></div>
+</div>
+
+<div class="toast" id="toast">Скопировано!</div>
+
+<script src="skins.js"></script>
+<script>
+  function detectGrid(img, src = '') {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+
+    const match = src.match(/_(\d+)x(\d+)\.[^/.]+$/i);
+    if (match) {
+      return { cols: parseInt(match[1], 10), rows: parseInt(match[2], 10) };
+    }
+
+    if (w <= 128 && h <= 150) return { cols: 1, rows: 1 };
+    if (h <= 96 && w > 128) return { cols: Math.max(1, Math.round(w / 32)), rows: 1 };
+    if (w === 3000 && h === 2100) return { cols: 10, rows: 7 };
+
+    if (w >= 600 && h >= 700 && w % 128 !== 0) {
+      if (w * 4 === h * 3) return { cols: 6, rows: 8 };
+      return { cols: 6, rows: 7 };
+    }
+
+    let cell = 64;
+    if (w >= 768 && w % 128 === 0 && h % 128 === 0) cell = 128;
+    else if (w <= 320 && h <= 320 && w % 32 === 0 && h % 32 === 0) cell = 32;
+    else if (w % 64 === 0 && h % 64 === 0) cell = 64;
+    else if (w % 96 === 0 && h % 96 === 0) cell = 96;
+    else if (w % 48 === 0 && h % 48 === 0) cell = 48;
+    else if (w % 32 === 0 && h % 32 === 0) cell = 32;
+
+    return {
+      cols: Math.max(1, Math.round(w / cell)),
+      rows: Math.max(1, Math.round(h / cell))
+    };
+  }
+
+  let toastTimer;
+  function showToast(text) {
+    const toast = document.getElementById('toast');
+    toast.innerText = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function copyCommand(displayName, cardEl) {
+    const command = `!скин ${displayName}`;
+    navigator.clipboard.writeText(command).then(() => {
+      document.querySelectorAll('.skin-item').forEach(el => el.classList.remove('copied'));
+      cardEl.classList.add('copied');
+      showToast(`✅ Скопировано: ${command} — вставьте в чат!`);
+    }).catch(() => {
+      prompt('Скопируйте команду для чата:', command);
+    });
+  }
+
+  function renderSkinGallery() {
+    const grid = document.getElementById('skinGrid');
+    const files = (typeof skinFiles !== 'undefined') ? skinFiles : [];
+    document.getElementById('counter').innerText = `Всего: ${files.length}`;
+
+    files.forEach(src => {
+      // Убираем расширение и техническую приписку сетки (_8x8, _19x11 и т.д.) для красивого имени
+      const rawName = src.split('/').pop().replace(/\.[^/.]+$/, "");
+      const displayName = rawName.replace(/[_\s]\d+x\d+$/i, "").trim();
+
+      const card = document.createElement('div');
+      card.className = 'skin-item';
+      card.dataset.name = displayName.toLowerCase();
+      card.title = `Нажмите, чтобы скопировать: !скин ${displayName}`;
+
+      const preview = document.createElement('div');
+      preview.className = 'skin-preview';
+      preview.style.backgroundImage = `url('${src}')`;
+
+      const img = new Image();
+      img.onload = () => {
+        const g = detectGrid(img, src);
+        if (g.cols > 1 || g.rows > 1) {
+          preview.style.backgroundSize = `${g.cols * 100}% ${g.rows * 100}%`;
+          const cellW = img.naturalWidth / g.cols;
+          const cellH = img.naturalHeight / g.rows;
+          const ratio = cellW / cellH;
+          if (ratio > 1.2) {
+            preview.style.width = Math.min(110, Math.round(64 * ratio)) + 'px';
+            preview.style.height = '64px';
+          } else {
+            preview.style.width = '64px';
+            preview.style.height = '64px';
+          }
+          preview.style.backgroundPosition = '0% 0%';
+        }
+      };
+      img.src = src;
+
+      const lbl = document.createElement('div');
+      lbl.className = 'skin-label';
+      lbl.innerText = displayName;
+
+      card.appendChild(preview);
+      card.appendChild(lbl);
+      card.onclick = () => copyCommand(displayName, card);
+      grid.appendChild(card);
+    });
+  }
+
+  function filterSkins() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.skin-item');
+    let visible = 0;
+    cards.forEach(card => {
+      const match = card.dataset.name.includes(query);
+      card.style.display = match ? 'flex' : 'none';
+      if (match) visible++;
+    });
+    document.getElementById('counter').innerText = `Показано: ${visible}`;
+  }
+
+  renderSkinGallery();
+</script>
+</body>
+</html>
