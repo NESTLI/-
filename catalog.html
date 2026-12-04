@@ -197,7 +197,7 @@
 <div class="container">
   <div class="header">
     <h1>ПЕРСОНАЖИ АРЕНЫ</h1>
-    <p>Наведите на персонажа, чтобы увидеть походку, и нажмите для копирования команды (<code>!скин</code> / <code>!skin</code>)</p>
+    <p>Наведите на персонажа и нажмите для копирования команды (<code>!скин</code> / <code>!skin</code>)</p>
   </div>
 
   <div class="search-bar">
@@ -212,6 +212,7 @@
 <script src="skins.js"></script>
 <script>
     function detectGrid(img, src = '') {
+      return { cols: 1, rows: 1 };
     const w = img.naturalWidth || img.width;
     const h = img.naturalHeight || img.height;
 
