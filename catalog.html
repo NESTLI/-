@@ -191,6 +191,79 @@
     transform: translateX(-50%) translateY(0);
     opacity: 1;
   }
+    /* Блок правил входа на арену */
+  .rules-box {
+    background: linear-gradient(180deg, #272433 0%, #1a1822 100%);
+    border: 2px solid #3c3750;
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+  .rules-box summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Russo One', 'Arial Black', sans-serif;
+    font-style: italic;
+    font-size: 17px;
+    letter-spacing: 0.5px;
+    color: #ffb700;
+    -webkit-text-stroke: 2px #000000;
+    paint-order: stroke fill;
+    user-select: none;
+  }
+  .rules-box summary::-webkit-details-marker { display: none; }
+  .rules-box summary::after {
+    content: '▼';
+    font-size: 12px;
+    color: #F9C000;
+    -webkit-text-stroke: 0;
+    transition: transform 0.2s;
+  }
+  .rules-box[open] summary::after {
+    transform: rotate(180deg);
+  }
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .rule-card {
+    background: #16141d;
+    border: 1px solid #353146;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #e4e4ee;
+  }
+  .rule-card.vip {
+    border-color: #ffb700;
+    background: linear-gradient(90deg, #241d18 0%, #16141d 100%);
+  }
+  .rule-hp {
+    font-family: 'Russo One', 'Arial Black', sans-serif;
+    font-style: italic;
+    font-size: 13px;
+    color: #111;
+    background: #F9C000;
+    border: 1.5px solid #000;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .rules-note {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #a8a8be;
+    text-align: center;
+  }
 </style>
 </head>
 <body>
@@ -200,6 +273,23 @@
     <h1>ПЕРСОНАЖИ АРЕНЫ</h1>
     <p>Наведите на персонажа и нажмите для копирования команды (<code>!скин</code> / <code>!skin</code>)</p>
   </div>
+  <details class="rules-box" open>
+    <summary>⚔️ КАК ПОПАСТЬ НА АРЕНУ И СКОЛЬКО HP ДАЮТ</summary>
+    <div class="rules-grid">
+      <div class="rule-card"><span>🎯 Награда за баллы канала</span><span class="rule-hp">100 HP</span></div>
+      <div class="rule-card"><span>❤️ Отслеживание (Follow)</span><span class="rule-hp">100 HP</span></div>
+      <div class="rule-card"><span>🔥 Серия просмотров (кратно 100)</span><span class="rule-hp">100 HP</span></div>
+      <div class="rule-card"><span>⭐ Подписка Tier 1 / Prime</span><span class="rule-hp">130 HP</span></div>
+      <div class="rule-card"><span>🌟 Подписка Tier 2</span><span class="rule-hp">260 HP</span></div>
+      <div class="rule-card"><span>👑 Подписка Tier 3</span><span class="rule-hp">650 HP</span></div>
+      <div class="rule-card"><span>🎁 Подарочная подписка (за 1 шт.)</span><span class="rule-hp">200 HP</span></div>
+      <div class="rule-card"><span>💎 Битсы (за каждый битс)</span><span class="rule-hp">1 HP / бит</span></div>
+      <div class="rule-card vip"><span>💰 Донат (от 500 ₽ — VIP-выход)</span><span class="rule-hp">БОНУС HP</span></div>
+    </div>
+    <div class="rules-note">
+      👑 Крупный выход с VIP-анонсом срабатывает при донате от <b>500 ₽</b>, от <b>5 подарочных подписок</b> или от <b>500 битсов</b>.
+    </div>
+  </details>
 
   <div class="search-bar">
     <input type="text" id="searchInput" placeholder="Поиск персонажа по имени..." oninput="filterSkins()">
