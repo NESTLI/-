@@ -264,6 +264,30 @@
     color: #a8a8be;
     text-align: center;
   }
+    /* Карточка случайного выбора */
+  .skin-item.random-card {
+    border-color: #ffb700;
+    background: linear-gradient(180deg, #332b22 0%, #1f1b18 100%);
+    box-shadow: 0 0 12px rgba(255, 183, 0, 0.25);
+  }
+  .skin-item.random-card:hover {
+    border-color: #ffe033;
+    box-shadow: 0 0 18px rgba(255, 183, 0, 0.55);
+  }
+  .random-icon {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+    transition: transform 0.2s ease;
+  }
+  .skin-item.random-card:hover .random-icon {
+    transform: rotate(20deg) scale(1.1);
+  }
+
 </style>
 </head>
 <body>
@@ -508,7 +532,31 @@
     const grid = document.getElementById('skinGrid');
     const files = (typeof skinFiles !== 'undefined') ? skinFiles : [];
     document.getElementById('counter').innerText = `Всего: ${files.length}`;
+    if (files.length > 0) {
+      const randomCard = document.createElement('div');
+      randomCard.className = 'skin-item random-card';
+      randomCard.title = 'Нажмите, чтобы выбрать случайного персонажа';
 
+      const icon = document.createElement('div');
+      icon.className = 'random-icon';
+      icon.innerText = '🎲';
+
+      const lbl = document.createElement('div');
+      lbl.className = 'skin-label';
+      lbl.innerText = 'Случайный';
+
+      randomCard.appendChild(icon);
+      randomCard.appendChild(lbl);
+      randomCard.onclick = () => {
+        const allCards = Array.from(document.querySelectorAll('.skin-item:not(.random-card)'));
+        if (allCards.length === 0) return;
+        const pick = allCards[Math.floor(Math.random() * allCards.length)];
+        const pickedName = pick.querySelector('.skin-label').innerText;
+        copyCommand(pickedName, pick);
+        showToast(`🎲 Выпал: !скин ${pickedName}`);
+      };
+      grid.appendChild(randomCard);
+    }
     files.forEach(src => {
       const rawName = src.split('/').pop().replace(/\.[^/.]+$/, "");
       const displayName = rawName.replace(/[_\s]\d+x\d+$/i, "").trim();
@@ -593,7 +641,7 @@
 
   function filterSkins() {
     const query = document.getElementById('searchInput').value.toLowerCase().trim();
-    const cards = document.querySelectorAll('.skin-item');
+    const cards = document.querySelectorAll('.skin-item:not(.random-card)');
     let visible = 0;
     cards.forEach(card => {
       const match = card.dataset.name.includes(query);
