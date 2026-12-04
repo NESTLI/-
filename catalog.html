@@ -3,47 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Выбор персонажа для Арены</title>
+<title>Персонажи Арены</title>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   body {
     margin: 0;
     padding: 20px;
-    background: #18181f;
+    background: radial-gradient(circle at top, #23202d 0%, #121217 100%);
     color: #f4f4f8;
     font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
   }
 
   .container {
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
   }
 
   .header {
     text-align: center;
-    background: #22222d;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #353546;
+    background: linear-gradient(180deg, #272433 0%, #1a1822 100%);
+    padding: 22px 18px;
+    border-radius: 14px;
+    border: 2px solid #3c3750;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
   }
   .header h1 {
-    margin: 0 0 8px 0;
-    font-size: 24px;
-    color: #F9C000;
+    margin: 0 0 10px 0;
+    font-family: 'Russo One', 'Arial Black', sans-serif;
+    font-style: italic;
+    font-size: 32px;
+    letter-spacing: 1px;
+    color: #ffb700;
+    -webkit-text-stroke: 4px #000000;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 3px 0 #000000) drop-shadow(0 0 10px rgba(255, 50, 0, 0.9));
   }
   .header p {
     margin: 0;
     font-size: 15px;
-    color: #ccc;
+    color: #d4d4e0;
   }
   .header code {
-    background: #121217;
-    padding: 3px 8px;
+    background: #111016;
+    padding: 3px 9px;
     border-radius: 6px;
-    color: #2ecc71;
+    border: 1px solid #443f59;
+    color: #F9C000;
     font-weight: bold;
   }
 
@@ -56,89 +66,120 @@
     flex: 1;
     min-width: 240px;
     padding: 12px 16px;
-    background: #252532;
-    border: 2px solid #44445a;
+    background: #1e1c27;
+    border: 2px solid #443f59;
     border-radius: 10px;
     color: #ffffff;
-    font-size: 16px;
+    font-size: 15px;
     outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
   .search-bar input:focus {
-    border-color: #F9C000;
+    border-color: #ffb700;
+    box-shadow: 0 0 12px rgba(255, 183, 0, 0.25);
   }
   .counter {
     display: flex;
     align-items: center;
-    padding: 0 14px;
-    background: #22222d;
+    padding: 0 16px;
+    background: #1e1c27;
+    border: 2px solid #000000;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
     border-radius: 10px;
-    font-size: 14px;
-    color: #aaa;
+    font-family: 'Russo One', 'Arial Black', sans-serif;
+    font-style: italic;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    color: #ffb700;
+    -webkit-text-stroke: 2px #000000;
+    paint-order: stroke fill;
   }
 
   .skin-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-    gap: 12px;
-    background: #121217;
-    padding: 16px;
-    border: 2px solid #2e2e3d;
-    border-radius: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 14px;
+    background: rgba(18, 18, 23, 0.85);
+    padding: 18px;
+    border: 2px solid #2e2b3d;
+    border-radius: 14px;
   }
   .skin-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: #22222d;
-    border: 2px solid transparent;
-    border-radius: 10px;
-    padding: 10px 6px;
+    background: linear-gradient(180deg, #252230 0%, #1b1924 100%);
+    border: 2px solid #343045;
+    border-radius: 12px;
+    padding: 14px 8px 12px 8px;
     cursor: pointer;
-    transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    transition: transform 0.14s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
     user-select: none;
   }
   .skin-item:hover {
-    background: #2f2f3f;
-    border-color: #7c5dfa;
-    transform: translateY(-2px);
+    background: linear-gradient(180deg, #322c42 0%, #231f30 100%);
+    border-color: #ffb700;
+    box-shadow: 0 0 15px rgba(255, 80, 0, 0.4);
+    transform: translateY(-3px);
   }
   .skin-item.copied {
     border-color: #2ecc71;
-    background: #1e3528;
+    background: #1b3326;
+    box-shadow: 0 0 15px rgba(46, 204, 113, 0.4);
   }
   .skin-preview {
-    width: 64px;
-    height: 64px;
+    position: relative;
+    top: 0px;
+    width: 68px;
+    height: 68px;
     background-repeat: no-repeat;
     background-position: center;
     image-rendering: pixelated;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6));
   }
+
+  .skin-item.walking .skin-preview.single-walk {
+    animation: bob 0.3s infinite alternate;
+  }
+  @keyframes bob {
+    0% { top: 0px; }
+    100% { top: -8px; }
+  }
+
   .skin-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #e2e2ec;
+    font-family: 'Russo One', 'Arial Black', sans-serif;
+    font-style: italic;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    padding: 0 4px;
+    color: #ffb700;
+    -webkit-text-stroke: 3px #000000;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 2px 0 #000000) drop-shadow(0 0 6px rgba(255, 50, 0, 0.9));
     margin-top: 8px;
-    max-width: 95px;
+    max-width: 115px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     text-align: center;
   }
 
-  /* Всплывающее уведомление о копировании */
   .toast {
     position: fixed;
     bottom: 24px;
     left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: #2ecc71;
-    color: #111;
-    font-weight: 700;
-    font-size: 16px;
-    padding: 12px 24px;
-    border-radius: 30px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    transform: translateX(-50%) translateY(120px);
+    background: #F9C000;
+    color: #111111;
+    border: 2px solid #000000;
+    box-shadow: 0 0 0 1px #ffffff, 0 4px 16px rgba(0, 0, 0, 0.95);
+    font-family: 'Russo One', 'Arial Black', sans-serif;
+    font-style: italic;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    padding: 10px 22px;
+    border-radius: 8px;
     opacity: 0;
     transition: all 0.25s ease;
     z-index: 1000;
@@ -155,12 +196,12 @@
 
 <div class="container">
   <div class="header">
-    <h1>🎭 Персонажи Арены</h1>
-    <p>Нажмите на любого персонажа, чтобы скопировать команду, и вставьте её в чат (<code>!скин</code> или <code>!skin</code>)</p>
+    <h1>ПЕРСОНАЖИ АРЕНЫ</h1>
+    <p>Наведите на персонажа, чтобы увидеть походку, и нажмите для копирования команды (<code>!скин</code> / <code>!skin</code>)</p>
   </div>
 
   <div class="search-bar">
-    <input type="text" id="searchInput" placeholder="🔍 Поиск персонажа по имени..." oninput="filterSkins()">
+    <input type="text" id="searchInput" placeholder="Поиск персонажа по имени..." oninput="filterSkins()">
     <div class="counter" id="counter">Всего: 0</div>
   </div>
 
@@ -168,22 +209,95 @@
 </div>
 
 <div class="toast" id="toast">Скопировано!</div>
-
 <script src="skins.js"></script>
 <script>
-  function detectGrid(img, src = '') {
+    function detectGrid(img, src = '') {
     const w = img.naturalWidth || img.width;
     const h = img.naturalHeight || img.height;
 
-    const match = src.match(/_(\d+)x(\d+)\.[^/.]+$/i);
+    let cleanSrc = src;
+    try { cleanSrc = decodeURIComponent(src); } catch (e) {}
+    const match = cleanSrc.match(/_(\d+)x(\d+)(?:[:\.?'"][^\s]*)?$/i);
     if (match) {
       return { cols: parseInt(match[1], 10), rows: parseInt(match[2], 10) };
     }
 
+    // Одиночные мелкие картинки (утки, иконки)
     if (w <= 128 && h <= 150) return { cols: 1, rows: 1 };
     if (h <= 96 && w > 128) return { cols: Math.max(1, Math.round(w / 32)), rows: 1 };
-    if (w === 3000 && h === 2100) return { cols: 10, rows: 7 };
 
+    // Автосканер пикселей: ищем пустые промежутки между фигурками
+    try {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      const rowHasPixel = new Uint8Array(h);
+      const colHasPixel = new Uint8Array(w);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] > 15) {
+            rowHasPixel[y] = 1;
+            colHasPixel[x] = 1;
+          }
+        }
+      }
+
+      function countBands(arr) {
+        let bands = [];
+        let start = -1;
+        for (let i = 0; i < arr.length; i++) {
+          if (arr[i] && start === -1) start = i;
+          else if (!arr[i] && start !== -1) {
+            if (i - start >= 8) bands.push({ start, end: i });
+            start = -1;
+          }
+        }
+        if (start !== -1 && arr.length - start >= 8) bands.push({ start, end: arr.length });
+        return bands;
+      }
+
+      const rBands = countBands(rowHasPixel);
+      const cBands = countBands(colHasPixel);
+
+      if (rBands.length >= 2) {
+        let minStepY = h;
+        for (let i = 1; i < rBands.length; i++) {
+          const step = rBands[i].start - rBands[i - 1].start;
+          if (step >= 24 && step < minStepY) minStepY = step;
+        }
+        let bestRows = Math.round(h / minStepY);
+        for (let r = 4; r <= 14; r++) {
+          if (h % r === 0 && Math.abs((h / r) - minStepY) <= 12) {
+            bestRows = r;
+            break;
+          }
+        }
+        if (bestRows >= 2 && bestRows <= 16) {
+          const cellH = h / bestRows;
+          let bestCols = Math.max(1, Math.round(w / cellH));
+          if (cBands.length >= 2) {
+            let minStepX = w;
+            for (let i = 1; i < cBands.length; i++) {
+              const step = cBands[i].start - cBands[i - 1].start;
+              if (step >= 24 && step < minStepX) minStepX = step;
+            }
+            for (let col = 2; col <= 18; col++) {
+              if (w % col === 0 && Math.abs((w / col) - minStepX) <= 12) {
+                bestCols = col;
+                break;
+              }
+            }
+          }
+          return { cols: bestCols, rows: bestRows };
+        }
+      }
+    } catch (e) {}
+
+    // Запасной расчёт по стандартным клеткам
     if (w >= 600 && h >= 700 && w % 128 !== 0) {
       if (w * 4 === h * 3) return { cols: 6, rows: 8 };
       return { cols: 6, rows: 7 };
@@ -197,10 +311,83 @@
     else if (w % 48 === 0 && h % 48 === 0) cell = 48;
     else if (w % 32 === 0 && h % 32 === 0) cell = 32;
 
-    return {
-      cols: Math.max(1, Math.round(w / cell)),
-      rows: Math.max(1, Math.round(h / cell))
-    };
+    return { cols: Math.max(1, Math.round(w / cell)), rows: Math.max(1, Math.round(h / cell)) };
+  }
+
+        function extractWalkFrames(img, grid) {
+    const idleFrames = [];
+    const walkFrames = [];
+    if (grid.rows <= 1 && grid.cols <= 1) return walkFrames;
+
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const fw = Math.floor(img.naturalWidth / grid.cols);
+      const fh = Math.floor(img.naturalHeight / grid.rows);
+
+      // Точная проверка из вашей арены (минимум 25 заметных пикселей)
+      const cellHasArt = (col, row) => {
+        const imgData = ctx.getImageData(col * fw, row * fh, fw, fh).data;
+        let count = 0;
+        for (let i = 3; i < imgData.length; i += 16) {
+          if (imgData[i] > 40) {
+            count++;
+            if (count >= 25) return true;
+          }
+        }
+        return false;
+      };
+
+      // Собираем кадры стойки (1-й ряд, индекс 0)
+      for (let c = 0; c < grid.cols; c++) {
+        if (cellHasArt(c, 0)) idleFrames.push({ col: c, row: 0 });
+      }
+
+      // Собираем кадры ходьбы (2-й ряд, индекс 1)
+      if (grid.rows > 1) {
+        for (let c = 0; c < grid.cols; c++) {
+          if (cellHasArt(c, 1)) walkFrames.push({ col: c, row: 1 });
+        }
+      }
+
+      // Если во 2-м ряду меньше 2 кадров, используем кадры из 1-го ряда
+      if (walkFrames.length < 2) {
+        return idleFrames;
+      }
+      return walkFrames;
+        } catch (e) {
+      const targetRow = grid.rows > 1 ? 1 : 0;
+      const maxCols = Math.min(grid.cols, 2);
+      for (let c = 0; c < maxCols; c++) {
+        walkFrames.push({ col: c, row: targetRow });
+      }
+      return walkFrames;
+    }
+  }
+
+    function drawSpriteFrame(previewEl, img, col, row, cols, rows) {
+    let canvas = previewEl.querySelector('canvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.imageRendering = 'pixelated';
+      previewEl.style.backgroundImage = 'none';
+      previewEl.appendChild(canvas);
+    }
+    const fw = Math.floor(img.naturalWidth / cols);
+    const fh = Math.floor(img.naturalHeight / rows);
+    if (canvas.width !== fw || canvas.height !== fh) {
+      canvas.width = fw;
+      canvas.height = fh;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, fw, fh);
+    ctx.drawImage(img, col * fw, row * fh, fw, fh, 0, 0, fw, fh);
   }
 
   let toastTimer;
@@ -217,7 +404,7 @@
     navigator.clipboard.writeText(command).then(() => {
       document.querySelectorAll('.skin-item').forEach(el => el.classList.remove('copied'));
       cardEl.classList.add('copied');
-      showToast(`✅ Скопировано: ${command} — вставьте в чат!`);
+      showToast(`Скопировано: ${command}`);
     }).catch(() => {
       prompt('Скопируйте команду для чата:', command);
     });
@@ -229,7 +416,6 @@
     document.getElementById('counter').innerText = `Всего: ${files.length}`;
 
     files.forEach(src => {
-      // Убираем расширение и техническую приписку сетки (_8x8, _19x11 и т.д.) для красивого имени
       const rawName = src.split('/').pop().replace(/\.[^/.]+$/, "");
       const displayName = rawName.replace(/[_\s]\d+x\d+$/i, "").trim();
 
@@ -242,25 +428,64 @@
       preview.className = 'skin-preview';
       preview.style.backgroundImage = `url('${src}')`;
 
-      const img = new Image();
+      let gridInfo = { cols: 1, rows: 1 };
+      let walkFrames = [];
+      let animTimer = null;
+      let frameIdx = 0;
+
+            const img = new Image();
       img.onload = () => {
-        const g = detectGrid(img, src);
-        if (g.cols > 1 || g.rows > 1) {
-          preview.style.backgroundSize = `${g.cols * 100}% ${g.rows * 100}%`;
-          const cellW = img.naturalWidth / g.cols;
-          const cellH = img.naturalHeight / g.rows;
+        gridInfo = detectGrid(img, src);
+        if (gridInfo.cols > 1 || gridInfo.rows > 1) {
+          const cellW = img.naturalWidth / gridInfo.cols;
+          const cellH = img.naturalHeight / gridInfo.rows;
           const ratio = cellW / cellH;
           if (ratio > 1.2) {
-            preview.style.width = Math.min(110, Math.round(64 * ratio)) + 'px';
-            preview.style.height = '64px';
+            preview.style.width = Math.min(110, Math.round(68 * ratio)) + 'px';
+            preview.style.height = '68px';
           } else {
-            preview.style.width = '64px';
-            preview.style.height = '64px';
+            preview.style.width = '68px';
+            preview.style.height = '68px';
           }
-          preview.style.backgroundPosition = '0% 0%';
+          drawSpriteFrame(preview, img, 0, 0, gridInfo.cols, gridInfo.rows);
+          walkFrames = extractWalkFrames(img, gridInfo);
+          if (walkFrames.length <= 1) preview.classList.add('single-walk');
+        } else {
+          preview.classList.add('single-walk');
         }
       };
       img.src = src;
+
+      function startWalk() {
+        card.classList.add('walking');
+        if (walkFrames.length > 1 && !animTimer) {
+          frameIdx = 0;
+          drawSpriteFrame(preview, img, walkFrames[0].col, walkFrames[0].row, gridInfo.cols, gridInfo.rows);
+          animTimer = setInterval(() => {
+            frameIdx = (frameIdx + 1) % walkFrames.length;
+            const fr = walkFrames[frameIdx];
+            drawSpriteFrame(preview, img, fr.col, fr.row, gridInfo.cols, gridInfo.rows);
+          }, 110);
+        }
+      }
+
+      function stopWalk() {
+        card.classList.remove('walking');
+        if (animTimer) {
+          clearInterval(animTimer);
+          animTimer = null;
+        }
+        if (gridInfo.cols > 1 || gridInfo.rows > 1) {
+          drawSpriteFrame(preview, img, 0, 0, gridInfo.cols, gridInfo.rows);
+        }
+      }
+
+      card.addEventListener('mouseenter', startWalk);
+      card.addEventListener('mouseleave', stopWalk);
+      card.addEventListener('click', () => {
+        copyCommand(displayName, card);
+        startWalk();
+      });
 
       const lbl = document.createElement('div');
       lbl.className = 'skin-label';
@@ -268,7 +493,6 @@
 
       card.appendChild(preview);
       card.appendChild(lbl);
-      card.onclick = () => copyCommand(displayName, card);
       grid.appendChild(card);
     });
   }
