@@ -547,14 +547,6 @@
 
       randomCard.appendChild(icon);
       randomCard.appendChild(lbl);
-      randomCard.onclick = () => {
-        const allCards = Array.from(document.querySelectorAll('.skin-item:not(.random-card)'));
-        if (allCards.length === 0) return;
-        const pick = allCards[Math.floor(Math.random() * allCards.length)];
-        const pickedName = pick.querySelector('.skin-label').innerText;
-        copyCommand(pickedName, pick);
-        showToast(`🎲 Выпал: !скин ${pickedName}`);
-      };
       grid.appendChild(randomCard);
     }
     files.forEach(src => {
