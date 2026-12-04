@@ -209,7 +209,9 @@
 </div>
 
 <div class="toast" id="toast">Скопировано!</div>
-<script src="skins.js"></script>
+<script>
+  document.write('<script src="skins.js?v=' + Date.now() + '"><\/script>');
+</script>
 <script>
     function detectGrid(img, src = '') {
       return { cols: 1, rows: 1 };
