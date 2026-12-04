@@ -547,6 +547,14 @@
 
       randomCard.appendChild(icon);
       randomCard.appendChild(lbl);
+            randomCard.onclick = () => {
+        document.querySelectorAll('.skin-item').forEach(el => el.classList.remove('copied'));
+        randomCard.classList.add('copied');
+        showToast('🎲 Скопировано: !скин случайный');
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText('!скин случайный').catch(() => {});
+        }
+      };
       grid.appendChild(randomCard);
     }
     files.forEach(src => {
