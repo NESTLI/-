@@ -94,8 +94,6 @@ const skinFiles = [
   "skins/Крик утка1.png",
   "skins/Крик2_8x7.png",
   "skins/Крик_8x9.png",
-  "skins/Крик_Кейси_9x8.png",
-  "skins/Крик_Сидни_9x8.png",
   "skins/Крис утка.png",
   "skins/Ксеноморф утка.png",
   "skins/культист10_10x7.png",
